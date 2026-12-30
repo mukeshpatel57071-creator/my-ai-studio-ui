@@ -7,6 +7,7 @@
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <link rel="manifest" href="./manifest.json">
+<link rel="icon" href="./icon.svg" type="image/svg+xml">
 <title>My AI — Chat & Voice</title>
 <style>
   :root {
@@ -21,6 +22,7 @@
     --teal: #2DD4BF;
     --red: #EF4444;
     --green: #34D399;
+    --purple: #A78BFA;
     --radius: 18px;
     --safe-b: env(safe-area-inset-bottom, 0px);
     --safe-t: env(safe-area-inset-top, 0px);
@@ -40,36 +42,37 @@
   }
   /* Header */
   header {
-    padding: calc(12px + var(--safe-t)) 16px 12px;
-    display: flex; align-items: center; justify-content: space-between;
+    padding: calc(10px + var(--safe-t)) 12px 10px;
+    display: flex; align-items: center; justify-content: space-between; gap: 8px;
     border-bottom: 1px solid var(--line);
-    background: rgba(9,11,16,0.85); backdrop-filter: blur(14px);
+    background: rgba(9,11,16,0.88); backdrop-filter: blur(14px);
     z-index: 10;
   }
-  .brand { display: flex; align-items: center; gap: 10px; }
+  .brand { display: flex; align-items: center; gap: 9px; min-width: 0; }
   .logo {
-    width: 36px; height: 36px; border-radius: 12px;
+    width: 34px; height: 34px; border-radius: 11px; flex-shrink: 0;
     background: linear-gradient(135deg, var(--teal), var(--amber));
-    display: grid; place-items: center; color: #090B10; font-weight: 800; font-size: 14px;
+    display: grid; place-items: center; color: #090B10; font-weight: 800; font-size: 13px;
     box-shadow: 0 4px 16px rgba(45,212,191,0.25);
   }
-  .brand-title { font-size: 15px; font-weight: 700; letter-spacing: -0.01em; line-height: 1.15; }
-  .brand-sub { font-size: 11px; color: var(--muted); display: flex; align-items: center; gap: 5px; margin-top: 2px; }
-  .dot { width: 7px; height: 7px; border-radius: 50%; background: var(--green); box-shadow: 0 0 8px var(--green); }
+  .brand-info { min-width: 0; }
+  .brand-title { font-size: 14.5px; font-weight: 700; letter-spacing: -0.01em; line-height: 1.15; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .brand-sub { font-size: 10.5px; color: var(--muted); display: flex; align-items: center; gap: 5px; margin-top: 2px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .dot { width: 7px; height: 7px; border-radius: 50%; flex-shrink: 0; background: var(--green); box-shadow: 0 0 8px var(--green); }
   .dot.off { background: var(--red); box-shadow: 0 0 8px var(--red); }
   .dot.wait { background: var(--amber); box-shadow: 0 0 8px var(--amber); }
-  .hdr-actions { display: flex; gap: 8px; }
+  .hdr-actions { display: flex; gap: 6px; flex-shrink: 0; }
   .icon-btn {
-    width: 38px; height: 38px; border-radius: 12px; border: 1px solid var(--line);
+    width: 35px; height: 35px; border-radius: 11px; border: 1px solid var(--line);
     background: var(--card); color: var(--text); display: grid; place-items: center;
     cursor: pointer; transition: transform .15s, background .15s;
   }
-  .icon-btn:active { transform: scale(0.93); background: var(--card-2); }
+  .icon-btn:active { transform: scale(0.92); background: var(--card-2); }
   .icon-btn.active { border-color: rgba(45,212,191,0.5); color: var(--teal); background: rgba(45,212,191,0.1); }
 
   /* Toast */
   .toast {
-    position: fixed; top: calc(68px + var(--safe-t)); left: 50%; transform: translateX(-50%) translateY(-14px);
+    position: fixed; top: calc(64px + var(--safe-t)); left: 50%; transform: translateX(-50%) translateY(-14px);
     background: #1B2335; border: 1px solid rgba(255,255,255,0.14); color: var(--text);
     padding: 9px 15px; border-radius: 999px; font-size: 12.5px; font-weight: 500;
     opacity: 0; pointer-events: none; transition: opacity .2s, transform .2s; z-index: 90;
@@ -84,15 +87,13 @@
 
   /* Chat View */
   .chat-list {
-    flex: 1; overflow-y: auto; padding: 16px 14px 10px;
+    flex: 1; overflow-y: auto; padding: 14px 12px 10px;
     display: flex; flex-direction: column; gap: 12px;
     scroll-behavior: smooth;
   }
-  .empty {
-    margin: auto 0; text-align: center; padding: 24px 12px;
-  }
+  .empty { margin: auto 0; text-align: center; padding: 20px 10px; }
   .empty h2 { font-size: 20px; margin: 0 0 6px; letter-spacing: -0.02em; }
-  .empty p { color: var(--muted); font-size: 13px; margin: 0 0 18px; line-height: 1.5; }
+  .empty p { color: var(--muted); font-size: 13px; margin: 0 0 16px; line-height: 1.5; }
   .chips { display: flex; flex-wrap: wrap; justify-content: center; gap: 8px; }
   .chip {
     background: var(--card); border: 1px solid var(--line); color: var(--text);
@@ -100,34 +101,73 @@
     transition: border-color .15s, background .15s;
   }
   .chip:active { background: var(--card-2); border-color: var(--teal); }
-  .msg { display: flex; flex-direction: column; max-width: 86%; animation: pop .18s ease-out; }
+  .msg { display: flex; flex-direction: column; max-width: 90%; min-width: 0; }
+  .msg.fresh { animation: pop .18s ease-out; }
   @keyframes pop { from { opacity: 0; transform: translateY(6px); } to { opacity: 1; transform: none; } }
   .msg.user { align-self: flex-end; }
   .msg.assistant { align-self: flex-start; }
   .bubble {
-    padding: 11px 14px; border-radius: 18px; font-size: 14.5px; line-height: 1.48;
-    white-space: pre-wrap; word-wrap: break-word;
+    padding: 11px 13px; border-radius: 18px; font-size: 14.3px; line-height: 1.5;
+    word-wrap: break-word; overflow-wrap: anywhere; max-width: 100%;
   }
   .msg.user .bubble {
+    white-space: pre-wrap;
     background: linear-gradient(135deg, #1E3A5F, #17304A);
     border: 1px solid rgba(45,212,191,0.28); border-bottom-right-radius: 5px;
   }
   .msg.assistant .bubble {
     background: var(--card); border: 1px solid var(--line); border-bottom-left-radius: 5px;
   }
-  .meta {
-    display: flex; align-items: center; gap: 8px; margin-top: 4px; padding: 0 4px;
-    font-size: 11px; color: var(--muted);
+  .msg.error .bubble {
+    border-color: rgba(239,68,68,0.45); background: rgba(239,68,68,0.1);
   }
-  .play-mini {
-    border: 1px solid var(--line); background: var(--card); color: var(--teal);
-    border-radius: 999px; padding: 3px 9px; font-size: 11px; cursor: pointer;
-    display: inline-flex; align-items: center; gap: 4px;
+  /* Rich markdown styles */
+  .bubble p { margin: 0 0 8px; }
+  .bubble p:last-child { margin-bottom: 0; }
+  .bubble h1, .bubble h2, .bubble h3 { margin: 10px 0 5px; font-weight: 700; color: #fff; line-height: 1.3; }
+  .bubble h1 { font-size: 16.5px; } .bubble h2 { font-size: 15.5px; } .bubble h3 { font-size: 14.5px; color: var(--teal); }
+  .bubble ul, .bubble ol { margin: 4px 0 8px; padding-left: 19px; }
+  .bubble li { margin: 2px 0; }
+  .bubble blockquote {
+    margin: 6px 0; padding: 5px 10px; border-left: 3px solid var(--teal);
+    background: rgba(45,212,191,0.06); color: #CBD5E1; border-radius: 0 8px 8px 0;
   }
-  .play-mini:active { background: var(--card-2); }
   .bubble strong { color: #FFF; font-weight: 700; }
   .bubble em { color: #E2E8F0; font-style: italic; }
-  .bubble code { background: rgba(255,255,255,0.10); padding: 1px 5px; border-radius: 6px; font-family: monospace; font-size: 13px; }
+  .bubble a { color: var(--teal); text-decoration: underline; word-break: break-all; }
+  .bubble code {
+    background: rgba(255,255,255,0.10); padding: 1px 5px; border-radius: 6px;
+    font-family: ui-monospace, SFMono-Regular, Menlo, monospace; font-size: 12.6px;
+  }
+  .code-wrap {
+    margin: 8px 0; border-radius: 12px; overflow: hidden;
+    border: 1px solid rgba(255,255,255,0.1); background: #0B0F17; max-width: 100%;
+  }
+  .code-hdr {
+    display: flex; align-items: center; justify-content: space-between;
+    padding: 5px 10px; background: rgba(255,255,255,0.05); font-size: 11px; color: var(--muted);
+  }
+  .code-copy {
+    border: 1px solid var(--line); background: var(--card); color: var(--teal);
+    border-radius: 7px; padding: 2px 8px; font-size: 10.5px; cursor: pointer;
+  }
+  .code-wrap pre {
+    margin: 0; padding: 10px 11px; overflow-x: auto; font-size: 12.3px; line-height: 1.45;
+  }
+  .code-wrap pre code { background: none; padding: 0; border-radius: 0; }
+
+  .meta {
+    display: flex; align-items: center; flex-wrap: wrap; gap: 6px; margin-top: 5px; padding: 0 3px;
+    font-size: 10.8px; color: var(--muted);
+  }
+  .act-mini {
+    border: 1px solid var(--line); background: var(--card); color: var(--muted);
+    border-radius: 999px; padding: 3px 9px; font-size: 10.8px; cursor: pointer;
+    display: inline-flex; align-items: center; gap: 4px;
+  }
+  .act-mini.play { color: var(--teal); }
+  .act-mini:active { background: var(--card-2); color: var(--text); }
+  .act-mini:disabled { opacity: 0.5; }
   .typing { display: inline-flex; gap: 4px; padding: 4px 2px; }
   .typing span {
     width: 7px; height: 7px; border-radius: 50%; background: var(--teal); opacity: .35;
@@ -139,13 +179,13 @@
 
   /* Composer */
   .composer {
-    padding: 8px 12px 10px; border-top: 1px solid var(--line);
+    padding: 8px 10px 10px; border-top: 1px solid var(--line);
     background: rgba(15,19,28,0.92); display: flex; align-items: flex-end; gap: 8px;
   }
   textarea {
     flex: 1; resize: none; max-height: 112px; min-height: 44px;
     background: var(--card); border: 1px solid var(--line); border-radius: 22px;
-    color: var(--text); font: inherit; font-size: 14.5px; padding: 11px 16px; outline: none;
+    color: var(--text); font: inherit; font-size: 14.5px; padding: 11px 15px; outline: none;
     line-height: 1.35;
   }
   textarea:focus { border-color: rgba(45,212,191,0.55); }
@@ -154,26 +194,32 @@
     width: 44px; height: 44px; border-radius: 50%; border: none;
     background: linear-gradient(135deg, var(--teal), #14B8A6); color: #090B10;
     display: grid; place-items: center; cursor: pointer; flex-shrink: 0;
-    transition: transform .14s, opacity .14s;
+    transition: transform .14s, background .14s;
   }
-  .send-btn:disabled { opacity: 0.45; }
-  .send-btn:active:not(:disabled) { transform: scale(0.92); }
+  .send-btn.stop { background: var(--red); color: #fff; }
+  .send-btn:active { transform: scale(0.92); }
 
   /* Voice Call View */
   .voice-wrap {
     flex: 1; display: flex; flex-direction: column; align-items: center;
-    justify-content: space-between; padding: 24px 20px 18px; overflow-y: auto;
+    justify-content: space-between; padding: 16px 18px 14px; overflow-y: auto; gap: 8px;
   }
+  .voice-top { display: flex; align-items: center; justify-content: center; gap: 8px; flex-wrap: wrap; }
   .call-pill {
-    font-size: 12px; font-weight: 600; letter-spacing: 0.04em; text-transform: uppercase;
+    font-size: 11.5px; font-weight: 600; letter-spacing: 0.04em; text-transform: uppercase;
     color: var(--teal); background: rgba(45,212,191,0.10); border: 1px solid rgba(45,212,191,0.28);
-    padding: 6px 14px; border-radius: 999px;
+    padding: 6px 13px; border-radius: 999px;
   }
   .call-pill.listen { color: var(--amber); background: rgba(245,165,36,0.12); border-color: rgba(245,165,36,0.38); }
-  .call-pill.think { color: #A78BFA; background: rgba(167,139,250,0.12); border-color: rgba(167,139,250,0.35); }
+  .call-pill.think { color: var(--purple); background: rgba(167,139,250,0.12); border-color: rgba(167,139,250,0.35); }
   .call-pill.speak { color: var(--green); background: rgba(52,211,153,0.12); border-color: rgba(52,211,153,0.35); }
+  .mode-chip {
+    font-size: 11.5px; font-weight: 600; padding: 6px 12px; border-radius: 999px;
+    border: 1px solid var(--line); background: var(--card); color: var(--muted); cursor: pointer;
+  }
+  .mode-chip.on { color: #090B10; background: var(--amber); border-color: var(--amber); }
 
-  .orb-stage { position: relative; width: 210px; height: 210px; display: grid; place-items: center; margin: 14px 0; }
+  .orb-stage { position: relative; width: 196px; height: 196px; display: grid; place-items: center; margin: 6px 0; }
   .orb-ring {
     position: absolute; inset: 0; border-radius: 50%;
     border: 1.5px solid rgba(45,212,191,0.25);
@@ -181,16 +227,15 @@
   }
   .orb-ring.r2 { inset: 16px; border-color: rgba(245,165,36,0.20); animation-delay: .5s; }
   .orb {
-    width: 136px; height: 136px; border-radius: 50%;
+    width: 128px; height: 128px; border-radius: 50%;
     background: radial-gradient(circle at 35% 30%, #5EEAD4, #0F766E 55%, #0B1922);
     box-shadow: 0 0 50px rgba(45,212,191,0.35), inset 0 0 28px rgba(255,255,255,0.22);
-    display: grid; place-items: center; color: #061215; transition: all .25s ease;
-    cursor: pointer; border: none;
+    display: grid; place-items: center; color: #061215; transition: transform .08s linear, background .25s ease;
+    cursor: pointer; border: none; transform: scale(var(--lvl, 1));
   }
   .orb-stage.listening .orb {
     background: radial-gradient(circle at 35% 30%, #FCD34D, #D97706 60%, #241407);
     box-shadow: 0 0 65px rgba(245,165,36,0.55), inset 0 0 28px rgba(255,255,255,0.28);
-    transform: scale(1.06);
   }
   .orb-stage.listening .orb-ring { border-color: rgba(245,165,36,0.55); animation: ripple 1.2s ease-out infinite; }
   .orb-stage.thinking .orb {
@@ -208,22 +253,23 @@
   @keyframes spin { to { transform: rotate(360deg); } }
   @keyframes pulseSpeak { from { transform: scale(0.98); } to { transform: scale(1.07); } }
 
-  .timer { font-variant-numeric: tabular-nums; font-size: 22px; font-weight: 700; color: var(--text); min-height: 28px; }
-  .hint { font-size: 13px; color: var(--muted); text-align: center; max-width: 300px; line-height: 1.45; }
+  .timer { font-variant-numeric: tabular-nums; font-size: 20px; font-weight: 700; color: var(--text); min-height: 24px; }
+  .hint { font-size: 12.2px; color: var(--muted); text-align: center; max-width: 320px; line-height: 1.42; }
 
   .transcript-box {
     width: 100%; background: var(--card); border: 1px solid var(--line); border-radius: 18px;
-    padding: 13px 15px; display: flex; flex-direction: column; gap: 8px; min-height: 92px;
+    padding: 12px 14px; display: flex; flex-direction: column; gap: 8px; min-height: 92px; max-height: 170px; overflow-y: auto;
   }
-  .t-row { font-size: 13.5px; line-height: 1.42; }
+  .t-row { font-size: 13.2px; line-height: 1.42; word-wrap: break-word; overflow-wrap: anywhere; }
+  .t-row p { margin: 0 0 4px; } .t-row p:last-child { margin-bottom: 0; }
   .t-lbl { font-size: 10.5px; font-weight: 700; letter-spacing: 0.05em; text-transform: uppercase; color: var(--muted); margin-bottom: 2px; }
   .t-row.ai .t-lbl { color: var(--teal); }
   .t-row.you .t-lbl { color: var(--amber); }
 
-  .call-controls { display: flex; align-items: center; justify-content: center; gap: 14px; margin-top: 12px; width: 100%; }
+  .call-controls { display: flex; align-items: center; justify-content: center; flex-wrap: wrap; gap: 10px; width: 100%; }
   .ctrl-btn {
-    height: 52px; padding: 0 22px; border-radius: 999px; border: 1px solid var(--line);
-    background: var(--card); color: var(--text); font-weight: 600; font-size: 14px;
+    height: 48px; padding: 0 20px; border-radius: 999px; border: 1px solid var(--line);
+    background: var(--card); color: var(--text); font-weight: 600; font-size: 13.5px;
     display: inline-flex; align-items: center; gap: 8px; cursor: pointer;
   }
   .ctrl-btn.primary { background: linear-gradient(135deg, var(--amber), #D97706); color: #090B10; border: none; }
@@ -232,7 +278,7 @@
 
   .mic-note {
     width: 100%; background: rgba(245,165,36,0.09); border: 1px solid rgba(245,165,36,0.28);
-    border-radius: 14px; padding: 10px 12px; font-size: 12px; color: #FDE68A; line-height: 1.4;
+    border-radius: 14px; padding: 9px 12px; font-size: 11.8px; color: #FDE68A; line-height: 1.4;
     display: none; text-align: center;
   }
   .mic-note.show { display: block; }
@@ -250,38 +296,54 @@
   }
   .nav-btn.active { background: var(--card); color: var(--teal); }
 
-  /* Settings Sheet */
+  /* Sheets (Settings & Chats) */
   .backdrop {
-    position: fixed; inset: 0; background: rgba(0,0,0,0.6); backdrop-filter: blur(4px);
+    position: fixed; inset: 0; background: rgba(0,0,0,0.62); backdrop-filter: blur(4px);
     display: none; align-items: flex-end; justify-content: center; z-index: 50;
   }
   .backdrop.open { display: flex; }
   .sheet {
-    width: 100%; max-width: 560px; background: var(--bg-2);
+    width: 100%; max-width: 560px; max-height: 82vh; overflow-y: auto; background: var(--bg-2);
     border-top-left-radius: 24px; border-top-right-radius: 24px;
     border-top: 1px solid rgba(255,255,255,0.12);
-    padding: 16px 18px calc(22px + var(--safe-b));
-    display: flex; flex-direction: column; gap: 14px;
+    padding: 16px 18px calc(20px + var(--safe-b));
+    display: flex; flex-direction: column; gap: 13px;
     animation: slideUp .2s ease-out;
   }
   @keyframes slideUp { from { transform: translateY(100%); } to { transform: none; } }
-  .sheet-hdr { display: flex; align-items: center; justify-content: space-between; }
-  .sheet-hdr h3 { margin: 0; font-size: 16px; }
-  .field label { display: block; font-size: 11.5px; color: var(--muted); margin-bottom: 6px; font-weight: 600; text-transform: uppercase; letter-spacing: 0.04em; }
-  .field input, .field select {
-    width: 100%; height: 44px; border-radius: 12px; border: 1px solid var(--line);
+  .sheet-hdr { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
+  .sheet-hdr h3 { margin: 0; font-size: 15.5px; display: flex; align-items: center; gap: 7px; flex-wrap: wrap; }
+  .badge { font-size: 10.5px; color: var(--teal); background: rgba(45,212,191,0.12); border: 1px solid rgba(45,212,191,0.28); border-radius: 999px; padding: 2px 8px; font-weight: 600; }
+  .field label { display: block; font-size: 11px; color: var(--muted); margin-bottom: 5px; font-weight: 600; text-transform: uppercase; letter-spacing: 0.04em; }
+  .field input, .field select, .field textarea {
+    width: 100%; min-height: 43px; border-radius: 12px; border: 1px solid var(--line);
     background: var(--card); color: var(--text); padding: 0 12px; font: inherit; font-size: 13.5px; outline: none;
   }
   .field input:focus, .field select:focus { border-color: var(--teal); }
   .row-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
-  .sheet-btns { display: flex; gap: 10px; margin-top: 2px; }
+  .sheet-btns { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-top: 2px; }
   .sbtn {
-    flex: 1; height: 44px; border-radius: 12px; border: 1px solid var(--line);
-    background: var(--card); color: var(--text); font-weight: 600; font-size: 13.5px; cursor: pointer;
+    height: 42px; border-radius: 12px; border: 1px solid var(--line);
+    background: var(--card); color: var(--text); font-weight: 600; font-size: 13px; cursor: pointer;
   }
   .sbtn.save { background: var(--teal); color: #090B10; border: none; }
   .sbtn.danger { color: #FCA5A5; border-color: rgba(239,68,68,0.35); background: rgba(239,68,68,0.08); }
   .sbtn.danger.armed { background: var(--red); color: #fff; border: none; }
+
+  .thread-list { display: flex; flex-direction: column; gap: 8px; max-height: 48vh; overflow-y: auto; }
+  .thread-item {
+    display: flex; align-items: center; gap: 8px; padding: 11px 12px;
+    border-radius: 14px; border: 1px solid var(--line); background: var(--card); cursor: pointer;
+  }
+  .thread-item.active { border-color: rgba(45,212,191,0.5); background: rgba(45,212,191,0.08); }
+  .thread-main { flex: 1; min-width: 0; }
+  .thread-title { font-size: 13.5px; font-weight: 600; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .thread-sub { font-size: 11px; color: var(--muted); margin-top: 2px; }
+  .thread-del {
+    width: 32px; height: 32px; border-radius: 9px; border: 1px solid var(--line);
+    background: transparent; color: #FCA5A5; cursor: pointer; flex-shrink: 0;
+  }
+  .fine-note { font-size: 11.2px; color: var(--muted); line-height: 1.4; }
 </style>
 </head>
 <body>
@@ -289,20 +351,23 @@
   <header>
     <div class="brand">
       <div class="logo">AI</div>
-      <div>
+      <div class="brand-info">
         <div class="brand-title">My AI Studio</div>
         <div class="brand-sub"><span id="connDot" class="dot wait"></span><span id="connText">Connecting…</span></div>
       </div>
     </div>
     <div class="hdr-actions">
-      <button id="webToggle" class="icon-btn active" title="Live Web Search" aria-label="Toggle live web search">
-        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><line x1="2" y1="12" x2="22" y2="12"/><path d="M12 2a15.3 15.3 0 0 1 4 10 15.3 15.3 0 0 1-4 10 15.3 15.3 0 0 1-4-10 15.3 15.3 0 0 1 4-10z"/></svg>
+      <button id="chatsBtn" class="icon-btn" title="Chats & Threads" aria-label="Open chats">
+        <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="8" y1="6" x2="21" y2="6"/><line x1="8" y1="12" x2="21" y2="12"/><line x1="8" y1="18" x2="21" y2="18"/><line x1="3" y1="6" x2="3.01" y2="6"/><line x1="3" y1="12" x2="3.01" y2="12"/><line x1="3" y1="18" x2="3.01" y2="18"/></svg>
+      </button>
+      <button id="webToggle" class="icon-btn active" title="Live Web Search (Chat tab)" aria-label="Toggle live web search">
+        <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><line x1="2" y1="12" x2="22" y2="12"/><path d="M12 2a15.3 15.3 0 0 1 4 10 15.3 15.3 0 0 1-4 10 15.3 15.3 0 0 1-4-10 15.3 15.3 0 0 1 4-10z"/></svg>
       </button>
       <button id="ttsToggle" class="icon-btn" title="Auto-speak replies" aria-label="Toggle voice replies">
-        <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"/><path d="M15.54 8.46a5 5 0 0 1 0 7.07"/><path d="M19.07 4.93a10 10 0 0 1 0 14.14"/></svg>
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"/><path d="M15.54 8.46a5 5 0 0 1 0 7.07"/><path d="M19.07 4.93a10 10 0 0 1 0 14.14"/></svg>
       </button>
       <button id="settingsBtn" class="icon-btn" title="Settings" aria-label="Open settings">
-        <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9c.14.6.6 1.07 1.2 1.19H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg>
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9c.14.6.6 1.07 1.2 1.19H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg>
       </button>
     </div>
   </header>
@@ -314,7 +379,7 @@
       <div class="composer">
         <textarea id="msgInput" rows="1" placeholder="Kuch bhi poocho (Hindi / Hinglish / English)…"></textarea>
         <button id="sendBtn" class="send-btn" aria-label="Send message">
-          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><line x1="22" y1="2" x2="11" y2="13"/><polygon points="22 2 15 22 11 13 2 9 22 2"/></svg>
+          <svg id="sendIcon" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><line x1="22" y1="2" x2="11" y2="13"/><polygon points="22 2 15 22 11 13 2 9 22 2"/></svg>
         </button>
       </div>
     </section>
@@ -322,21 +387,24 @@
     <!-- VOICE CALL TAB -->
     <section id="viewVoice" class="view">
       <div class="voice-wrap">
-        <div id="callPill" class="call-pill">Ready to Talk</div>
+        <div class="voice-top">
+          <div id="callPill" class="call-pill">Ready to Talk</div>
+          <button id="autoCallBtn" class="mode-chip" title="Hands-free continuous call with auto silence stop">Auto Call: OFF</button>
+        </div>
 
         <div id="orbStage" class="orb-stage">
           <div class="orb-ring"></div>
           <div class="orb-ring r2"></div>
-          <button id="orbBtn" class="orb" aria-label="Tap to speak or stop">
-            <svg id="orbIcon" width="46" height="46" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 1a3 3 0 0 0-3 3v8a3 3 0 0 0 6 0V4a3 3 0 0 0-3-3z"/><path d="M19 10v2a7 7 0 0 1-14 0v-2"/><line x1="12" y1="19" x2="12" y2="23"/><line x1="8" y1="23" x2="16" y2="23"/></svg>
+          <button id="orbBtn" class="orb" aria-label="Tap to speak, stop, or interrupt">
+            <svg id="orbIcon" width="44" height="44" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 1a3 3 0 0 0-3 3v8a3 3 0 0 0 6 0V4a3 3 0 0 0-3-3z"/><path d="M19 10v2a7 7 0 0 1-14 0v-2"/><line x1="12" y1="19" x2="12" y2="23"/><line x1="8" y1="23" x2="16" y2="23"/></svg>
           </button>
         </div>
 
         <div id="callTimer" class="timer">00:00</div>
-        <div id="callHint" class="hint">Orb tap karo, Hindi ya Hinglish mein bolo, phir dobara tap karke bhejo.</div>
+        <div id="callHint" class="hint">Auto Call ON karo hands-free baat ke liye (chup hote hi auto-send). AI bolte waqt Orb tap karke interrupt (barge-in) kar sakte ho.</div>
 
         <div id="micNote" class="mic-note">
-          Is WebView mein microphone blocked ho sakta hai. Direct Voice Call ke liye ye file ya <b>gradio.live</b> link <b>Android Chrome</b> mein khol ke Mic Allow karo!
+          Mic blocked ya unavailable hai. App Info → Permissions → Microphone <b>Allow</b> karo (ya Chrome mein kholo).
         </div>
 
         <div class="transcript-box">
@@ -352,8 +420,10 @@
 
         <div class="call-controls">
           <button id="voiceActBtn" class="ctrl-btn primary">Tap to Speak</button>
+          <button id="voiceCancelBtn" class="ctrl-btn stop" style="display:none">Cancel</button>
           <button id="replayBtn" class="ctrl-btn" style="display:none">Replay</button>
         </div>
+        <div class="fine-note" style="text-align:center">Live Web Search (🌐) filhaal Chat tab mein active hai; Voice Call offline fast mode use karta hai.</div>
       </div>
     </section>
   </main>
@@ -370,11 +440,27 @@
   </nav>
 </div>
 
+<!-- Chats Sheet -->
+<div id="chatsBg" class="backdrop">
+  <div class="sheet">
+    <div class="sheet-hdr">
+      <h3>Chats <span id="threadCount" class="badge">1</span></h3>
+      <div style="display:flex;gap:8px">
+        <button id="exportChatBtn" class="sbtn" style="height:35px;padding:0 12px">Export</button>
+        <button id="newChatBtn" class="sbtn save" style="height:35px;padding:0 12px">+ New</button>
+        <button id="closeChats" class="icon-btn" aria-label="Close">✕</button>
+      </div>
+    </div>
+    <div id="threadList" class="thread-list"></div>
+    <div class="fine-note">Har thread mein last 120 messages phone par save rehte hain (LLM ko last 16 context jaate hain).</div>
+  </div>
+</div>
+
 <!-- Settings Sheet -->
 <div id="sheetBg" class="backdrop">
   <div class="sheet">
     <div class="sheet-hdr">
-      <h3>Server & Voice Settings <span style="font-size:11px;color:var(--teal);font-weight:600;margin-left:6px">UI v2.0 OTA</span></h3>
+      <h3>Settings <span class="badge">UI v2.1 OTA</span></h3>
       <button id="closeSheet" class="icon-btn" aria-label="Close">✕</button>
     </div>
     <div class="field">
@@ -401,11 +487,12 @@
       </div>
     </div>
     <div class="sheet-btns">
-      <button id="reloadUiBtn" class="sbtn">Reload UI</button>
       <button id="testConnBtn" class="sbtn">Test Link</button>
+      <button id="reloadUiBtn" class="sbtn">Reload UI</button>
       <button id="clearChatBtn" class="sbtn danger">Clear Chat</button>
       <button id="saveSetBtn" class="sbtn save">Save</button>
     </div>
+    <div class="fine-note">Test Link ab Save se pehle URL badalta nahi hai. Reload UI hamesha latest OTA version laata hai.</div>
   </div>
 </div>
 
@@ -415,8 +502,21 @@
 <script>
 const _qp = new URLSearchParams(location.search);
 const DEFAULT_URL = (_qp.get("server") || "").replace(/\/+$/, "");
-const UI_VERSION = "UI v2.0 OTA";
-const STORE_KEY = "my_ai_studio_v3";
+const STORE_V4 = "my_ai_studio_v4";
+const STORE_V3 = "my_ai_studio_v3";
+const MAX_LOCAL_MSGS = 120;
+const MAX_LLM_HISTORY = 16;
+const MAX_REC_SEC = 60;
+const VAD_SILENCE_MS = 1400;
+const VAD_MIN_SPEECH_MS = 350;
+const VAD_NO_SPEECH_MS = 12000;
+
+const ICON_SEND = `<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><line x1="22" y1="2" x2="11" y2="13"/><polygon points="22 2 15 22 11 13 2 9 22 2"/></svg>`;
+const ICON_STOP = `<svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor"><rect x="4" y="4" width="16" height="16" rx="3"/></svg>`;
+
+function newThread(title = "New Chat", msgs = []) {
+  return { id: "t_" + Date.now() + "_" + Math.random().toString(36).slice(2, 6), title, updatedAt: Date.now(), messages: msgs };
+}
 
 const state = {
   server: DEFAULT_URL,
@@ -424,49 +524,82 @@ const state = {
   lang: "Auto",
   autoSpeak: true,
   webSearch: true,
-  messages: [],   // {role, text, audioUrl?, speed?}
+  autoCall: false,
+  threads: [],
+  activeId: "",
   busy: false,
-  recording: false,
+  voicePhase: "idle", // idle | listening | thinking | speaking
   lastAudioUrl: null,
 };
 
-try {
-  const saved = JSON.parse(localStorage.getItem(STORE_KEY) || "{}");
-  if (saved.server) state.server = saved.server.replace(/\/+$/, "");
-  if (!state.server && DEFAULT_URL) state.server = DEFAULT_URL;
-  if (saved.voice) state.voice = saved.voice;
-  if (saved.lang) state.lang = saved.lang;
-  if (typeof saved.autoSpeak === "boolean") state.autoSpeak = saved.autoSpeak;
-  if (typeof saved.webSearch === "boolean") state.webSearch = saved.webSearch;
-  if (Array.isArray(saved.messages)) state.messages = saved.messages;
-} catch {}
+function loadState() {
+  try {
+    const v4 = JSON.parse(localStorage.getItem(STORE_V4) || "null");
+    if (v4 && Array.isArray(v4.threads)) {
+      if (v4.server) state.server = String(v4.server).replace(/\/+$/, "");
+      if (!state.server && DEFAULT_URL) state.server = DEFAULT_URL;
+      if (v4.voice) state.voice = v4.voice;
+      if (v4.lang) state.lang = v4.lang;
+      if (typeof v4.autoSpeak === "boolean") state.autoSpeak = v4.autoSpeak;
+      if (typeof v4.webSearch === "boolean") state.webSearch = v4.webSearch;
+      if (typeof v4.autoCall === "boolean") state.autoCall = v4.autoCall;
+      state.threads = v4.threads.length ? v4.threads : [newThread()];
+      state.activeId = state.threads.some((t) => t.id === v4.activeId) ? v4.activeId : state.threads[0].id;
+      return;
+    }
+  } catch {}
+  // Migrate from v3 without losing chats
+  try {
+    const v3 = JSON.parse(localStorage.getItem(STORE_V3) || "{}");
+    if (v3.server) state.server = String(v3.server).replace(/\/+$/, "");
+    if (v3.voice) state.voice = v3.voice;
+    if (v3.lang) state.lang = v3.lang;
+    if (typeof v3.autoSpeak === "boolean") state.autoSpeak = v3.autoSpeak;
+    if (typeof v3.webSearch === "boolean") state.webSearch = v3.webSearch;
+    const oldMsgs = Array.isArray(v3.messages) ? v3.messages : [];
+    const firstTitle = oldMsgs.find((m) => m.role === "user")?.text?.slice(0, 32) || "Main Chat";
+    const t = newThread(firstTitle, oldMsgs);
+    state.threads = [t];
+    state.activeId = t.id;
+    persist();
+    return;
+  } catch {}
+  const t = newThread("New Chat");
+  state.threads = [t];
+  state.activeId = t.id;
+}
+
+function activeThread() {
+  let t = state.threads.find((x) => x.id === state.activeId);
+  if (!t) {
+    t = state.threads[0] || newThread();
+    if (!state.threads.length) state.threads.push(t);
+    state.activeId = t.id;
+  }
+  return t;
+}
 
 function persist() {
   try {
-    localStorage.setItem(STORE_KEY, JSON.stringify({
+    state.threads.forEach((t) => {
+      if (Array.isArray(t.messages) && t.messages.length > MAX_LOCAL_MSGS) {
+        t.messages = t.messages.slice(-MAX_LOCAL_MSGS);
+      }
+    });
+    localStorage.setItem(STORE_V4, JSON.stringify({
       server: state.server,
       voice: state.voice,
       lang: state.lang,
       autoSpeak: state.autoSpeak,
       webSearch: state.webSearch,
-      messages: state.messages.slice(-40),
+      autoCall: state.autoCall,
+      activeId: state.activeId,
+      threads: state.threads.slice(0, 25),
     }));
   } catch {}
 }
 
-function renderMd(raw) {
-  let s = String(raw || "")
-    .replace(/&/g, "&amp;")
-    .replace(/</g, "&lt;")
-    .replace(/>/g, "&gt;")
-    .replace(/"/g, "&quot;")
-    .replace(/'/g, "&#39;");
-  s = s.replace(/`([^`\n]+)`/g, "<code>$1</code>");
-  s = s.replace(/\*\*([^*\n]+)\*\*/g, "<strong>$1</strong>");
-  s = s.replace(/(^|[\s(])\*([^*\n]+)\*/g, "$1<em>$2</em>");
-  s = s.replace(/(^|\n)[ \t]*[-*]\s+/g, "$1• ");
-  return s;
-}
+loadState();
 
 const $ = (id) => document.getElementById(id);
 const toast = (msg) => {
@@ -477,6 +610,106 @@ const toast = (msg) => {
   toast._t = setTimeout(() => el.classList.remove("show"), 2600);
 };
 
+function escHtml(s) {
+  return String(s || "")
+    .replace(/&/g, "&amp;")
+    .replace(/</g, "&lt;")
+    .replace(/>/g, "&gt;")
+    .replace(/"/g, "&quot;")
+    .replace(/'/g, "&#39;");
+}
+
+function inlineMd(escaped) {
+  let s = escaped;
+  const codes = [];
+  s = s.replace(/`([^`\n]+)`/g, (_, c) => {
+    const idx = codes.length;
+    codes.push(`<code>${c}</code>`);
+    return `\x00C${idx}\x00`;
+  });
+  // Markdown links [label](https://...) — protect with placeholders so bare-URL pass never double-wraps
+  const links = [];
+  s = s.replace(/\[([^\]]+)\]\((https?:\/\/[^\s)]+)\)/g, (_, label, url) => {
+    const idx = links.length;
+    links.push(`<a href="${url}" target="_blank" rel="noopener noreferrer">${label}</a>`);
+    return `\x00L${idx}\x00`;
+  });
+  // Bare URLs
+  s = s.replace(/(^|[\s(>])(https?:\/\/[^\s<)"']+)/g, (_, pre, url) =>
+    `${pre}<a href="${url}" target="_blank" rel="noopener noreferrer">${url}</a>`
+  );
+  s = s.replace(/\*\*([^*\n]+)\*\*/g, "<strong>$1</strong>");
+  s = s.replace(/(^|[\s(])\*([^*\n]+)\*/g, "$1<em>$2</em>");
+  s = s.replace(/\x00L(\d+)\x00/g, (_, i) => links[Number(i)]);
+  s = s.replace(/\x00C(\d+)\x00/g, (_, i) => codes[Number(i)]);
+  return s;
+}
+
+function renderMd(raw) {
+  const text = String(raw || "").replace(/\r\n/g, "\n");
+  const blocks = [];
+  const withPlaceholders = text.replace(/```([a-zA-Z0-9_+-]*)\n?([\s\S]*?)```/g, (_, lang, code) => {
+    const idx = blocks.length;
+    const safeLang = escHtml(lang || "code");
+    const safeCode = escHtml(code.replace(/\n$/, ""));
+    blocks.push(
+      `<div class="code-wrap"><div class="code-hdr"><span>${safeLang}</span><button type="button" class="code-copy" data-copy-code="1">Copy</button></div><pre><code>${safeCode}</code></pre></div>`
+    );
+    return `\n\x00B${idx}\x00\n`;
+  });
+
+  const lines = withPlaceholders.split("\n");
+  const out = [];
+  let listType = null;
+  const closeList = () => { if (listType) { out.push(`</${listType}>`); listType = null; } };
+
+  for (const line of lines) {
+    const trimmed = line.trim();
+    const blockMatch = trimmed.match(/^\x00B(\d+)\x00$/);
+    if (blockMatch) {
+      closeList();
+      out.push(blocks[Number(blockMatch[1])]);
+      continue;
+    }
+    if (!trimmed) { closeList(); continue; }
+    const h = trimmed.match(/^(#{1,3})\s+(.+)$/);
+    if (h) { closeList(); out.push(`<h${h[1].length}>${inlineMd(escHtml(h[2]))}</h${h[1].length}>`); continue; }
+    const bq = trimmed.match(/^>\s?(.*)$/);
+    if (bq) { closeList(); out.push(`<blockquote>${inlineMd(escHtml(bq[1]))}</blockquote>`); continue; }
+    const ul = line.match(/^\s*[-*•]\s+(.+)$/);
+    if (ul) {
+      if (listType !== "ul") { closeList(); out.push("<ul>"); listType = "ul"; }
+      out.push(`<li>${inlineMd(escHtml(ul[1]))}</li>`);
+      continue;
+    }
+    const ol = line.match(/^\s*\d+[.)]\s+(.+)$/);
+    if (ol) {
+      if (listType !== "ol") { closeList(); out.push("<ol>"); listType = "ol"; }
+      out.push(`<li>${inlineMd(escHtml(ol[1]))}</li>`);
+      continue;
+    }
+    closeList();
+    out.push(`<p>${inlineMd(escHtml(line))}</p>`);
+  }
+  closeList();
+  return out.join("");
+}
+
+async function copyText(str) {
+  try {
+    await navigator.clipboard.writeText(str);
+    toast("Copied!");
+  } catch {
+    const ta = document.createElement("textarea");
+    ta.value = str;
+    document.body.appendChild(ta);
+    ta.select();
+    document.execCommand("copy");
+    ta.remove();
+    toast("Copied!");
+  }
+}
+
 function setConn(kind, label) {
   $("connDot").className = "dot " + (kind === "ok" ? "" : kind === "wait" ? "wait" : "off");
   $("connText").textContent = label;
@@ -484,8 +717,8 @@ function setConn(kind, label) {
 
 function toGradioHistory(msgs) {
   return msgs
-    .filter((m) => m && (m.role === "user" || m.role === "assistant") && m.text && !String(m.text).startsWith("Connection error:"))
-    .slice(-14)
+    .filter((m) => m && (m.role === "user" || m.role === "assistant") && m.text && !m.error && !String(m.text).startsWith("Connection error:"))
+    .slice(-MAX_LLM_HISTORY)
     .map((m) => ({
       role: m.role,
       content: [{ text: String(m.text), type: "text" }],
@@ -519,58 +752,191 @@ function parseSseData(text) {
   return lastData;
 }
 
-async function callGradio(endpoint, dataArr) {
+async function callGradio(endpoint, dataArr, signal) {
   const base = state.server.replace(/\/+$/, "");
+  if (!base) throw new Error("Set Colab URL in Settings");
   const r1 = await fetch(`${base}/gradio_api/call/${endpoint}`, {
     method: "POST",
     headers: { "Content-Type": "application/json" },
     body: JSON.stringify({ data: dataArr }),
+    signal,
   });
   if (!r1.ok) throw new Error(`HTTP ${r1.status}`);
   const { event_id } = await r1.json();
-  const r2 = await fetch(`${base}/gradio_api/call/${endpoint}/${event_id}`);
+  const r2 = await fetch(`${base}/gradio_api/call/${endpoint}/${event_id}`, { signal });
   if (!r2.ok) throw new Error(`Stream HTTP ${r2.status}`);
   const txt = await r2.text();
   return parseSseData(txt);
 }
 
-async function testConnection() {
-  if (!state.server) { setConn("off", "Set Colab URL in ⚙️"); return false; }
-  setConn("wait", "Checking…");
+async function pingServer(urlStr) {
+  const base = String(urlStr || "").trim().replace(/\/+$/, "");
+  if (!base) return { ok: false, ms: 0 };
   const t0 = performance.now();
   try {
-    const base = state.server.replace(/\/+$/, "");
     const r = await fetch(`${base}/gradio_api/info`);
     if (!r.ok) throw new Error(`HTTP ${r.status}`);
     await r.json();
-    const ms = Math.round(performance.now() - t0);
-    setConn("ok", `Qwen3.5-9B Live • ${ms}ms`);
-    return true;
-  } catch (e) {
-    setConn("off", "Offline — check URL");
-    return false;
+    return { ok: true, ms: Math.round(performance.now() - t0) };
+  } catch {
+    return { ok: false, ms: 0 };
   }
 }
 
-function playAudio(url) {
+async function testConnection() {
+  if (!state.server) { setConn("off", "Set Colab URL in ⚙️"); return false; }
+  setConn("wait", "Checking…");
+  const res = await pingServer(state.server);
+  if (res.ok) {
+    setConn("ok", `Qwen3.5-9B Live • ${res.ms}ms`);
+    return true;
+  }
+  setConn("off", "Offline — check URL");
+  return false;
+}
+
+function stopAllAudio() {
+  const p = $("player");
+  p.onended = null;
+  p.onerror = null;
+  try { p.pause(); } catch {}
+}
+
+function validAudioUrl(msgObj) {
+  if (!msgObj?.audioUrl) return null;
+  if (msgObj.audioServer && msgObj.audioServer !== state.server) return null;
+  return msgObj.audioUrl;
+}
+
+function playAudio(url, msgObj = null, metaEl = null, onDone = null) {
   if (!url) return;
+  stopAllAudio();
   const p = $("player");
   p.src = url;
-  p.play().catch(() => toast("Audio ready — Play tap karo"));
+  p.onended = () => { if (onDone) onDone(); };
+  p.onerror = () => {
+    if (msgObj) {
+      msgObj.audioUrl = null;
+      persist();
+      if (metaEl) fillMsgMeta(metaEl, msgObj, activeThread().messages.indexOf(msgObj));
+    }
+    toast("Purana audio expire — 'Speak' tap karo");
+    if (onDone) onDone();
+  };
+  p.play().catch(() => {
+    toast("Audio ready — Play tap karo");
+    if (onDone) onDone();
+  });
+}
+
+function setBusyUI(isBusy) {
+  state.busy = isBusy;
+  const btn = $("sendBtn");
+  btn.classList.toggle("stop", isBusy);
+  btn.setAttribute("aria-label", isBusy ? "Stop generating" : "Send message");
+  btn.innerHTML = isBusy ? ICON_STOP : ICON_SEND;
+}
+
+let chatAbort = null;
+let voiceAbort = null;
+
+function fillMsgMeta(meta, m, idx) {
+  meta.innerHTML = "";
+  if (m.speed) {
+    const s = document.createElement("span");
+    s.textContent = m.speed;
+    meta.appendChild(s);
+  }
+  const aUrl = validAudioUrl(m);
+  if (aUrl) {
+    const pb = document.createElement("button");
+    pb.className = "act-mini play";
+    pb.textContent = "▶ Play";
+    pb.onclick = () => playAudio(aUrl, m, meta);
+    meta.appendChild(pb);
+  } else if (!m.error && m.text) {
+    const sb = document.createElement("button");
+    sb.className = "act-mini play";
+    sb.textContent = "🔊 Speak";
+    sb.onclick = () => speakMessage(m, meta, sb);
+    meta.appendChild(sb);
+  }
+  if (m.text) {
+    const cb = document.createElement("button");
+    cb.className = "act-mini";
+    cb.textContent = "Copy";
+    cb.onclick = () => copyText(m.text);
+    meta.appendChild(cb);
+  }
+  if (idx >= 0 && activeThread().messages.length - 1 === idx && !state.busy) {
+    const rb = document.createElement("button");
+    rb.className = "act-mini";
+    rb.textContent = "Retry";
+    rb.onclick = () => retryLast();
+    meta.appendChild(rb);
+  }
+}
+
+async function speakMessage(m, metaEl, btnEl) {
+  if (!state.server) { toast("Set Colab URL in Settings"); return; }
+  if (btnEl) { btnEl.disabled = true; btnEl.textContent = "…"; }
+  try {
+    const ttsOut = await callGradio("tts_only", [m.text, state.voice]);
+    const audioUrl = ttsOut?.[0]?.url || null;
+    if (!audioUrl) throw new Error("Empty TTS");
+    m.audioUrl = audioUrl;
+    m.audioServer = state.server;
+    state.lastAudioUrl = audioUrl;
+    $("replayBtn").style.display = "inline-flex";
+    persist();
+    if (metaEl) fillMsgMeta(metaEl, m, activeThread().messages.indexOf(m));
+    playAudio(audioUrl, m, metaEl);
+  } catch (e) {
+    toast("Voice TTS failed: " + e.message);
+    if (btnEl) { btnEl.disabled = false; btnEl.textContent = "🔊 Speak"; }
+  }
+}
+
+function buildMsgRow(m, idx, isFresh = false) {
+  const row = document.createElement("div");
+  row.className = `msg ${m.role}${m.error ? " error" : ""}${isFresh ? " fresh" : ""}`;
+  row.dataset.idx = String(idx);
+  const b = document.createElement("div");
+  b.className = "bubble";
+  if (m.role === "assistant") {
+    b.innerHTML = renderMd(m.text);
+    b.querySelectorAll(".code-copy").forEach((btn) => {
+      btn.onclick = () => {
+        const code = btn.closest(".code-wrap")?.querySelector("pre code")?.textContent || "";
+        copyText(code);
+      };
+    });
+  } else {
+    b.textContent = m.text;
+  }
+  row.appendChild(b);
+  if (m.role === "assistant") {
+    const meta = document.createElement("div");
+    meta.className = "meta";
+    fillMsgMeta(meta, m, idx);
+    row.appendChild(meta);
+  }
+  return row;
 }
 
 function renderChat() {
   const list = $("chatList");
+  const msgs = activeThread().messages;
   list.innerHTML = "";
-  if (!state.messages.length && !state.busy) {
+  if (!msgs.length && !state.busy) {
     const emp = document.createElement("div");
     emp.className = "empty";
     emp.innerHTML = `
       <h2>Apna Private AI</h2>
-      <p>Colab T4 par <b>Qwen3.5-9B-heretic-v2</b> (32K context) live connected hai. Uncensored creative scripts, raw dialogues, ya normal Hinglish chat try karo.</p>
+      <p>Colab T4 par <b>Qwen3.5-9B-heretic-v2</b> (16K context) connected hai. Live web search (<code>🌐</code>), multi-chat, aur hands-free Auto Call ready!</p>
       <div class="chips">
         <button class="chip">Ek dark thriller opening scene likho</button>
-        <button class="chip">Mera filmmaker bio roast karo</button>
+        <button class="chip">Aaj ki top India tech news kya hai?</button>
         <button class="chip">Villain ka sharp Hindi dialogue do</button>
       </div>`;
     emp.querySelectorAll(".chip").forEach((b) => {
@@ -579,129 +945,243 @@ function renderChat() {
     list.appendChild(emp);
     return;
   }
-  state.messages.forEach((m) => {
-    const row = document.createElement("div");
-    row.className = `msg ${m.role}`;
-    const b = document.createElement("div");
-    b.className = "bubble";
-    if (m.role === "assistant") b.innerHTML = renderMd(m.text);
-    else b.textContent = m.text;
-    row.appendChild(b);
-    if (m.role === "assistant" && (m.speed || m.audioUrl)) {
-      const meta = document.createElement("div");
-      meta.className = "meta";
-      if (m.speed) {
-        const s = document.createElement("span");
-        s.textContent = m.speed;
-        meta.appendChild(s);
-      }
-      if (m.audioUrl) {
-        const pb = document.createElement("button");
-        pb.className = "play-mini";
-        pb.textContent = "▶ Play";
-        pb.onclick = () => playAudio(m.audioUrl);
-        meta.appendChild(pb);
-      }
-      row.appendChild(meta);
-    }
-    list.appendChild(row);
-  });
-  if (state.busy) {
-    const row = document.createElement("div");
-    row.className = "msg assistant";
-    row.innerHTML = `<div class="bubble"><div class="typing"><span></span><span></span><span></span></div></div>`;
-    list.appendChild(row);
-  }
+  msgs.forEach((m, i) => list.appendChild(buildMsgRow(m, i, false)));
+  if (state.busy) appendTypingRow();
   list.scrollTop = list.scrollHeight;
 }
 
-async function sendChat() {
-  const inp = $("msgInput");
-  const text = inp.value.trim();
-  if (!text || state.busy) return;
-  inp.value = "";
-  inp.style.height = "auto";
-  const prevHist = toGradioHistory(state.messages);
-  state.messages.push({ role: "user", text });
-  state.busy = true;
-  $("sendBtn").disabled = true;
-  renderChat();
+function appendTypingRow() {
+  removeTypingRow();
+  const list = $("chatList");
+  const emp = list.querySelector(".empty");
+  if (emp) emp.remove();
+  const row = document.createElement("div");
+  row.className = "msg assistant fresh";
+  row.id = "typingRow";
+  row.innerHTML = `<div class="bubble"><div class="typing"><span></span><span></span><span></span></div></div>`;
+  list.appendChild(row);
+  list.scrollTop = list.scrollHeight;
+}
 
+function removeTypingRow() {
+  const tr = $("typingRow");
+  if (tr) tr.remove();
+}
+
+function refreshLastRetryBtn() {
+  const rows = $("chatList").querySelectorAll(".msg.assistant");
+  const msgs = activeThread().messages;
+  rows.forEach((r) => {
+    const idx = Number(r.dataset.idx);
+    const meta = r.querySelector(".meta");
+    if (meta && msgs[idx]) fillMsgMeta(meta, msgs[idx], idx);
+  });
+}
+
+async function sendChat(overrideText = null) {
+  if (state.busy) {
+    if (chatAbort) chatAbort.abort();
+    return;
+  }
+  const inp = $("msgInput");
+  const text = (overrideText !== null ? overrideText : inp.value).trim();
+  if (!text) return;
+  if (overrideText === null) {
+    inp.value = "";
+    inp.style.height = "auto";
+  }
+  stopAllAudio();
+  const th = activeThread();
+  const prevHist = toGradioHistory(th.messages);
+  if (!th.messages.length || th.title === "New Chat") {
+    th.title = text.slice(0, 34);
+  }
+  const uMsg = { role: "user", text };
+  th.messages.push(uMsg);
+  th.updatedAt = Date.now();
+  persist();
+
+  const list = $("chatList");
+  const emp = list.querySelector(".empty");
+  if (emp) emp.remove();
+  list.appendChild(buildMsgRow(uMsg, th.messages.length - 1, true));
+  setBusyUI(true);
+  appendTypingRow();
+  refreshLastRetryBtn();
+
+  chatAbort = new AbortController();
+  const reqServer = state.server;
   try {
-    // Phase 1: instant text reply (auto web search when 🌐 toggle is ON!)
     const out = state.webSearch
-      ? await callGradio("handle_text", [text, prevHist, false, state.voice])
-      : await callGradio("handle_text_noweb", [text, prevHist, state.voice]);
+      ? await callGradio("handle_text", [text, prevHist, false, state.voice], chatAbort.signal)
+      : await callGradio("handle_text_noweb", [text, prevHist, state.voice], chatAbort.signal);
     const hist = out[1] || [];
     const last = hist[hist.length - 1];
     const reply = last ? extractGradioText(last.content) : "(no reply)";
     const speed = typeof out[3] === "string" ? out[3] : "";
-    const msgObj = { role: "assistant", text: reply, audioUrl: null, speed };
-    state.messages.push(msgObj);
-    state.busy = false;
-    $("sendBtn").disabled = false;
+    const msgObj = { role: "assistant", text: reply, audioUrl: null, audioServer: reqServer, speed };
+    th.messages.push(msgObj);
+    th.updatedAt = Date.now();
+    removeTypingRow();
+    setBusyUI(false);
     setConn("ok", "Qwen3.5-9B Turbo");
     persist();
-    renderChat();
+    const aRow = buildMsgRow(msgObj, th.messages.length - 1, true);
+    list.appendChild(aRow);
+    refreshLastRetryBtn();
+    list.scrollTop = list.scrollHeight;
 
-    // Phase 2: fetch Edge-TTS MP3 in the background (non-blocking!)
-    if (state.autoSpeak && reply && !reply.startsWith("Connection error:")) {
+    // Non-blocking TTS — updates ONLY this bubble's meta (zero flicker!)
+    if (state.autoSpeak && reply) {
+      const metaEl = aRow.querySelector(".meta");
       callGradio("tts_only", [reply, state.voice])
         .then((ttsOut) => {
           const audioUrl = ttsOut?.[0]?.url || null;
-          if (!audioUrl) return;
+          if (!audioUrl) throw new Error("Empty TTS");
           msgObj.audioUrl = audioUrl;
+          msgObj.audioServer = reqServer;
           state.lastAudioUrl = audioUrl;
           $("replayBtn").style.display = "inline-flex";
           persist();
-          renderChat();
-          playAudio(audioUrl);
+          if (metaEl && metaEl.isConnected) fillMsgMeta(metaEl, msgObj, activeThread().messages.indexOf(msgObj));
+          playAudio(audioUrl, msgObj, metaEl);
         })
-        .catch(() => {});
+        .catch((err) => toast("Audio TTS fail: " + err.message));
     }
   } catch (e) {
-    state.messages.push({ role: "assistant", text: `Connection error: ${e.message}\nSettings mein Colab link check karo.` });
+    removeTypingRow();
+    setBusyUI(false);
+    if (e.name === "AbortError") {
+      toast("Stopped");
+      refreshLastRetryBtn();
+      return;
+    }
+    const errMsg = { role: "assistant", error: true, text: `Connection error: ${e.message}\nSettings mein Colab link check karo.` };
+    th.messages.push(errMsg);
     setConn("off", "Disconnected");
-    state.busy = false;
-    $("sendBtn").disabled = false;
     persist();
-    renderChat();
+    list.appendChild(buildMsgRow(errMsg, th.messages.length - 1, true));
+    refreshLastRetryBtn();
+    list.scrollTop = list.scrollHeight;
+  } finally {
+    chatAbort = null;
   }
 }
 
-// Voice Call recording
+function retryLast() {
+  if (state.busy) return;
+  const th = activeThread();
+  if (!th.messages.length) return;
+  // Find last user prompt, drop trailing assistant reply/error
+  if (th.messages[th.messages.length - 1].role === "assistant") th.messages.pop();
+  const lastUser = th.messages[th.messages.length - 1];
+  if (!lastUser || lastUser.role !== "user") { renderChat(); return; }
+  const prompt = lastUser.text;
+  th.messages.pop();
+  persist();
+  renderChat();
+  sendChat(prompt);
+}
+
+// ===== Voice Call (Hands-free Auto Call + VAD + Barge-in) =====
 let mediaRec = null;
 let recChunks = [];
 let recStream = null;
 let timerInt = null;
 let recStart = 0;
+let audioCtx = null;
+let vadTimer = null;
+let vadSpoke = false;
+let vadSpeechStart = 0;
+let vadLastLoud = 0;
+let vadFloor = 0.018;
+let vadNoSpeechRestart = false;
+let cancelledVoice = false;
 
 function setCallUI(mode, hint) {
-  const st = $("orbStage"), pill = $("callPill"), btn = $("voiceActBtn");
-  st.className = "orb-stage " + mode;
+  state.voicePhase = mode || "idle";
+  const st = $("orbStage"), pill = $("callPill"), btn = $("voiceActBtn"), cancelBtn = $("voiceCancelBtn");
+  st.className = "orb-stage " + (mode === "idle" ? "" : mode);
   pill.className = "call-pill " + (mode === "listening" ? "listen" : mode === "thinking" ? "think" : mode === "speaking" ? "speak" : "");
   pill.textContent = mode === "listening" ? "Listening…" : mode === "thinking" ? "Thinking…" : mode === "speaking" ? "Speaking…" : "Ready to Talk";
   btn.className = "ctrl-btn " + (mode === "listening" ? "stop" : "primary");
-  btn.textContent = mode === "listening" ? "Stop & Send" : mode === "thinking" ? "Processing…" : "Tap to Speak";
+  btn.textContent = mode === "listening" ? "Stop & Send" : mode === "thinking" ? "Processing…" : mode === "speaking" ? "Interrupt & Speak" : "Tap to Speak";
   btn.disabled = mode === "thinking";
+  cancelBtn.style.display = (mode === "listening" || mode === "thinking") ? "inline-flex" : "none";
+  if (mode !== "listening") $("orbBtn").style.setProperty("--lvl", "1");
   if (hint) $("callHint").textContent = hint;
 }
 
 function fmtTime(sec) {
-  const m = String(Math.floor(sec / 60)).padStart(2, "0");
-  const s = String(sec % 60).padStart(2, "0");
-  return `${m}:${s}`;
+  return `${String(Math.floor(sec / 60)).padStart(2, "0")}:${String(sec % 60).padStart(2, "0")}`;
+}
+
+function cleanupMic() {
+  clearInterval(timerInt); timerInt = null;
+  clearInterval(vadTimer); vadTimer = null;
+  if (audioCtx) { try { audioCtx.close(); } catch {} audioCtx = null; }
+  if (recStream) { recStream.getTracks().forEach((t) => t.stop()); recStream = null; }
+  $("orbBtn").style.setProperty("--lvl", "1");
+}
+
+function startVadMonitor(stream) {
+  const AC = window.AudioContext || window.webkitAudioContext;
+  if (!AC) return;
+  try {
+    audioCtx = new AC();
+    const src = audioCtx.createMediaStreamSource(stream);
+    const analyser = audioCtx.createAnalyser();
+    analyser.fftSize = 512;
+    src.connect(analyser);
+    const buf = new Float32Array(analyser.fftSize);
+    vadSpoke = false;
+    vadSpeechStart = 0;
+    vadLastLoud = 0;
+    let samples = 0, floorSum = 0;
+
+    vadTimer = setInterval(() => {
+      if (state.voicePhase !== "listening") return;
+      analyser.getFloatTimeDomainData(buf);
+      let sum = 0;
+      for (let i = 0; i < buf.length; i++) sum += buf[i] * buf[i];
+      const rms = Math.sqrt(sum / buf.length);
+      const lvl = Math.min(1.16, 1 + rms * 2.2);
+      $("orbBtn").style.setProperty("--lvl", lvl.toFixed(3));
+
+      if (!state.autoCall) return;
+      const elapsed = Date.now() - recStart;
+      if (samples < 6) {
+        floorSum += rms; samples++;
+        vadFloor = Math.max(0.012, Math.min(0.045, floorSum / samples));
+        return;
+      }
+      const thresh = Math.max(vadFloor * 2.3, 0.028);
+      const now = Date.now();
+      if (rms > thresh) {
+        if (!vadSpoke) { vadSpoke = true; vadSpeechStart = now; }
+        vadLastLoud = now;
+      } else if (vadSpoke && (now - vadLastLoud) > VAD_SILENCE_MS && (vadLastLoud - vadSpeechStart) > VAD_MIN_SPEECH_MS) {
+        stopVoice(false);
+      } else if (!vadSpoke && elapsed > VAD_NO_SPEECH_MS) {
+        vadNoSpeechRestart = true;
+        stopVoice(true);
+      }
+    }, 65);
+  } catch {}
 }
 
 async function startVoice() {
+  if (state.voicePhase === "thinking") return;
+  if (state.voicePhase === "speaking") { stopAllAudio(); }
   if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) {
     $("micNote").classList.add("show");
-    toast("Mic API unavailable — Chrome mein kholo");
+    toast("Mic API unavailable");
     return;
   }
   try {
-    $("player").pause();
-    recStream = await navigator.mediaDevices.getUserMedia({ audio: true });
+    stopAllAudio();
+    cancelledVoice = false;
+    recStream = await navigator.mediaDevices.getUserMedia({ audio: { echoCancellation: true, noiseSuppression: true } });
     const mime = MediaRecorder.isTypeSupported("audio/webm;codecs=opus") ? "audio/webm;codecs=opus"
                : MediaRecorder.isTypeSupported("audio/webm") ? "audio/webm" : "";
     mediaRec = mime ? new MediaRecorder(recStream, { mimeType: mime }) : new MediaRecorder(recStream);
@@ -709,84 +1189,177 @@ async function startVoice() {
     mediaRec.ondataavailable = (e) => { if (e.data && e.data.size > 0) recChunks.push(e.data); };
     mediaRec.onstop = handleRecordedAudio;
     mediaRec.start();
-    state.recording = true;
     recStart = Date.now();
     $("callTimer").textContent = "00:00";
     timerInt = setInterval(() => {
-      $("callTimer").textContent = fmtTime(Math.floor((Date.now() - recStart) / 1000));
+      const sec = Math.floor((Date.now() - recStart) / 1000);
+      $("callTimer").textContent = fmtTime(sec);
+      if (sec >= MAX_REC_SEC) { toast("Max 60s — sending!"); stopVoice(false); }
     }, 300);
-    setCallUI("listening", "Bolo Hindi, Hinglish ya English mein — khatam ho to tap karo.");
+    setCallUI("listening", state.autoCall ? "Bolo — chup hote hi auto-send hoga." : "Bolo aur khatam hone par tap karo.");
+    startVadMonitor(recStream);
   } catch (e) {
+    cleanupMic();
     $("micNote").classList.add("show");
-    setCallUI("", "Mic permission blocked — Chrome mein Allow karo.");
+    setCallUI("idle", "Mic permission blocked — App Settings mein Allow karo.");
     toast("Mic error: " + e.message);
   }
 }
 
-function stopVoice() {
-  clearInterval(timerInt);
-  state.recording = false;
-  if (mediaRec && mediaRec.state !== "inactive") mediaRec.stop();
-  if (recStream) { recStream.getTracks().forEach((t) => t.stop()); recStream = null; }
+function stopVoice(cancel = false) {
+  cancelledVoice = cancel;
+  cleanupMic();
+  if (mediaRec && mediaRec.state !== "inactive") {
+    try { mediaRec.stop(); } catch {}
+  } else if (cancel) {
+    setCallUI("idle", "Cancelled.");
+  }
+}
+
+function cancelVoiceAll() {
+  vadNoSpeechRestart = false;
+  if (voiceAbort) { voiceAbort.abort(); voiceAbort = null; }
+  if (state.voicePhase === "listening") stopVoice(true);
+  stopAllAudio();
+  setCallUI("idle", "Cancelled. Tap karke phir se bolo.");
 }
 
 async function handleRecordedAudio() {
+  if (cancelledVoice) {
+    cancelledVoice = false;
+    const shouldRestart = vadNoSpeechRestart;
+    vadNoSpeechRestart = false;
+    setCallUI("idle", shouldRestart && state.autoCall ? "Sun raha hoon…" : "Cancelled.");
+    if (shouldRestart && state.autoCall && $("viewVoice").classList.contains("active")) {
+      setTimeout(() => { if (state.autoCall && state.voicePhase === "idle" && $("viewVoice").classList.contains("active")) startVoice(); }, 250);
+    }
+    return;
+  }
   const blob = new Blob(recChunks, { type: mediaRec?.mimeType || "audio/webm" });
-  if (blob.size < 400) {
-    setCallUI("", "Bahut chhoti recording — dobara bolo.");
+  if (blob.size < 600) {
+    setCallUI("idle", "Bahut chhoti recording — dobara bolo.");
     return;
   }
   setCallUI("thinking", "Whisper sun raha hai & Qwen jawab bana raha hai…");
+  voiceAbort = new AbortController();
+  const reqServer = state.server;
   try {
     const base = state.server.replace(/\/+$/, "");
+    if (!base) throw new Error("Set Colab URL in Settings");
     const fd = new FormData();
     fd.append("files", blob, "voice.webm");
-    const up = await fetch(`${base}/gradio_api/upload`, { method: "POST", body: fd });
+    const up = await fetch(`${base}/gradio_api/upload`, { method: "POST", body: fd, signal: voiceAbort.signal });
     if (!up.ok) throw new Error(`Upload HTTP ${up.status}`);
     const paths = await up.json();
     const fileData = { path: paths[0], meta: { _type: "gradio.FileData" } };
-    const out = await callGradio("handle_voice", [fileData, toGradioHistory(state.messages), state.voice, state.lang]);
+    const th = activeThread();
+    const out = await callGradio("handle_voice", [fileData, toGradioHistory(th.messages), state.voice, state.lang], voiceAbort.signal);
     const hist = out[0] || [];
     const audioUrl = out[1]?.url || null;
     const status = String(out[2] || "");
+    const spdMatch = status.match(/\(([^()]+)\)\s*$/);
+    const spd = spdMatch ? spdMatch[1] : "";
     if (hist.length >= 2) {
       const userText = extractGradioText(hist[hist.length - 2].content);
       const reply = extractGradioText(hist[hist.length - 1].content);
       $("lastYou").textContent = userText;
       $("lastYou").style.color = "var(--text)";
-      $("lastAi").textContent = reply;
+      $("lastAi").innerHTML = renderMd(reply);
       $("lastAi").style.color = "var(--text)";
-      state.messages.push({ role: "user", text: userText });
-      state.messages.push({ role: "assistant", text: reply, audioUrl, speed: status.split("(").pop()?.replace(")", "") || "" });
+      if (!th.messages.length || th.title === "New Chat") th.title = userText.slice(0, 34);
+      th.messages.push({ role: "user", text: userText });
+      th.messages.push({ role: "assistant", text: reply, audioUrl, audioServer: reqServer, speed: spd });
+      th.updatedAt = Date.now();
       persist();
       renderChat();
     } else {
       $("lastYou").textContent = status || "Awaaz clear nahi thi.";
     }
+    const afterSpeak = () => {
+      if (state.autoCall && $("viewVoice").classList.contains("active")) {
+        setCallUI("idle", "Auto Call listening…");
+        setTimeout(() => { if (state.autoCall && state.voicePhase === "idle" && $("viewVoice").classList.contains("active")) startVoice(); }, 350);
+      } else {
+        setCallUI("idle", "Dobara baat karne ke liye Orb tap karo.");
+      }
+    };
     if (audioUrl) {
       state.lastAudioUrl = audioUrl;
       $("replayBtn").style.display = "inline-flex";
-      setCallUI("speaking", "AI bol raha hai…");
-      const p = $("player");
-      p.src = audioUrl;
-      p.onended = () => setCallUI("", "Dobara baat karne ke liye Orb tap karo.");
-      await p.play().catch(() => setCallUI("", "Reply ready — Replay button tap karo."));
+      setCallUI("speaking", "AI bol raha hai… (Orb tap = interrupt)");
+      playAudio(audioUrl, null, null, afterSpeak);
     } else {
-      setCallUI("", status || "Reply ready.");
+      afterSpeak();
     }
   } catch (e) {
-    setCallUI("", "Error: " + e.message);
+    if (e.name === "AbortError") { setCallUI("idle", "Cancelled."); return; }
+    setCallUI("idle", "Error: " + e.message);
     toast("Voice error: " + e.message);
+  } finally {
+    voiceAbort = null;
   }
 }
 
-// Wire events
+// ===== Threads UI =====
+function renderThreads() {
+  const list = $("threadList");
+  $("threadCount").textContent = String(state.threads.length);
+  list.innerHTML = "";
+  const sorted = [...state.threads].sort((a, b) => (b.updatedAt || 0) - (a.updatedAt || 0));
+  sorted.forEach((t) => {
+    const item = document.createElement("div");
+    item.className = "thread-item" + (t.id === state.activeId ? " active" : "");
+    const main = document.createElement("div");
+    main.className = "thread-main";
+    const title = document.createElement("div");
+    title.className = "thread-title";
+    title.textContent = t.title || "New Chat";
+    const sub = document.createElement("div");
+    sub.className = "thread-sub";
+    sub.textContent = `${t.messages.length} msgs`;
+    main.appendChild(title); main.appendChild(sub);
+    main.onclick = () => {
+      state.activeId = t.id;
+      persist();
+      renderChat();
+      $("chatsBg").classList.remove("open");
+    };
+    const del = document.createElement("button");
+    del.className = "thread-del";
+    del.textContent = "🗑";
+    del.onclick = (e) => {
+      e.stopPropagation();
+      state.threads = state.threads.filter((x) => x.id !== t.id);
+      if (!state.threads.length) state.threads.push(newThread());
+      if (state.activeId === t.id) state.activeId = state.threads[0].id;
+      persist();
+      renderThreads();
+      renderChat();
+    };
+    item.appendChild(main); item.appendChild(del);
+    list.appendChild(item);
+  });
+}
+
+function exportActiveThread() {
+  const th = activeThread();
+  const txt = th.messages.map((m) => `[${m.role.toUpperCase()}]\n${m.text}\n`).join("\n---\n\n");
+  const blob = new Blob([txt || "Empty chat"], { type: "text/plain;charset=utf-8" });
+  const a = document.createElement("a");
+  a.href = URL.createObjectURL(blob);
+  a.download = `my-ai-chat-${Date.now()}.txt`;
+  a.click();
+  setTimeout(() => URL.revokeObjectURL(a.href), 1500);
+  toast("Chat exported!");
+}
+
+// ===== Wire Events =====
 $("webToggle").classList.toggle("active", state.webSearch);
 $("webToggle").onclick = () => {
   state.webSearch = !state.webSearch;
   $("webToggle").classList.toggle("active", state.webSearch);
   persist();
-  toast(state.webSearch ? "Live Web Search ON" : "Private Offline Mode (No Web)");
+  toast(state.webSearch ? "Live Web Search ON (Chat)" : "Private Offline Mode (No Web)");
 };
 $("ttsToggle").classList.toggle("active", state.autoSpeak);
 $("ttsToggle").onclick = () => {
@@ -795,7 +1368,16 @@ $("ttsToggle").onclick = () => {
   persist();
   toast(state.autoSpeak ? "Auto voice reply ON" : "Auto voice reply OFF");
 };
-$("sendBtn").onclick = sendChat;
+$("autoCallBtn").classList.toggle("on", state.autoCall);
+$("autoCallBtn").textContent = state.autoCall ? "Auto Call: ON" : "Auto Call: OFF";
+$("autoCallBtn").onclick = () => {
+  state.autoCall = !state.autoCall;
+  $("autoCallBtn").classList.toggle("on", state.autoCall);
+  $("autoCallBtn").textContent = state.autoCall ? "Auto Call: ON" : "Auto Call: OFF";
+  persist();
+  toast(state.autoCall ? "Hands-free Auto Call ON" : "Manual Tap Mode");
+};
+$("sendBtn").onclick = () => sendChat();
 $("msgInput").addEventListener("input", (e) => {
   e.target.style.height = "auto";
   e.target.style.height = Math.min(e.target.scrollHeight, 112) + "px";
@@ -803,8 +1385,13 @@ $("msgInput").addEventListener("input", (e) => {
 $("msgInput").addEventListener("keydown", (e) => {
   if (e.key === "Enter" && !e.shiftKey) { e.preventDefault(); sendChat(); }
 });
-$("orbBtn").onclick = () => state.recording ? stopVoice() : startVoice();
-$("voiceActBtn").onclick = () => state.recording ? stopVoice() : startVoice();
+const voicePrimaryTap = () => {
+  if (state.voicePhase === "listening") stopVoice(false);
+  else startVoice();
+};
+$("orbBtn").onclick = voicePrimaryTap;
+$("voiceActBtn").onclick = voicePrimaryTap;
+$("voiceCancelBtn").onclick = cancelVoiceAll;
 $("replayBtn").onclick = () => playAudio(state.lastAudioUrl);
 
 document.querySelectorAll(".nav-btn").forEach((btn) => {
@@ -813,13 +1400,31 @@ document.querySelectorAll(".nav-btn").forEach((btn) => {
     document.querySelectorAll(".nav-btn").forEach((b) => b.classList.toggle("active", b === btn));
     $("viewChat").classList.toggle("active", t === "chat");
     $("viewVoice").classList.toggle("active", t === "voice");
+    if (t === "chat" && state.voicePhase === "listening") stopVoice(true);
     if (t === "voice" && (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia)) {
       $("micNote").classList.add("show");
     }
   };
 });
 
-// Settings
+// Chats Sheet
+$("chatsBtn").onclick = () => { renderThreads(); $("chatsBg").classList.add("open"); };
+$("closeChats").onclick = () => $("chatsBg").classList.remove("open");
+$("chatsBg").onclick = (e) => { if (e.target === $("chatsBg")) $("chatsBg").classList.remove("open"); };
+$("newChatBtn").onclick = () => {
+  if (state.busy && chatAbort) chatAbort.abort();
+  const nt = newThread("New Chat");
+  state.threads.unshift(nt);
+  state.activeId = nt.id;
+  persist();
+  renderThreads();
+  renderChat();
+  $("chatsBg").classList.remove("open");
+  toast("New chat started");
+};
+$("exportChatBtn").onclick = exportActiveThread;
+
+// Settings Sheet
 let clearArmed = false;
 $("settingsBtn").onclick = () => {
   $("serverInput").value = state.server;
@@ -842,12 +1447,18 @@ $("saveSetBtn").onclick = async () => {
   toast("Settings saved!");
   await testConnection();
 };
-$("reloadUiBtn").onclick = () => { const u = location.href.split("#")[0]; location.replace(u + (u.includes("?") ? "&" : "?") + "_r=" + Date.now()); };
+$("reloadUiBtn").onclick = () => {
+  const u = new URL(location.href);
+  u.hash = "";
+  u.searchParams.set("_r", String(Date.now()));
+  location.replace(u.toString());
+};
 $("testConnBtn").onclick = async () => {
-  const u = $("serverInput").value.trim().replace(/\/+$/, "");
-  if (u) state.server = u;
-  const ok = await testConnection();
-  toast(ok ? "Connected to Colab GPU!" : "Connect nahi hua — Colab active hai?");
+  const candidate = $("serverInput").value.trim().replace(/\/+$/, "");
+  if (!candidate) { toast("Pehle URL daalo"); return; }
+  toast("Testing…");
+  const res = await pingServer(candidate);
+  toast(res.ok ? `OK! ${res.ms}ms (Save dabao)` : "Connect nahi hua — Colab active hai?");
 };
 $("clearChatBtn").onclick = () => {
   if (!clearArmed) {
@@ -856,7 +1467,11 @@ $("clearChatBtn").onclick = () => {
     $("clearChatBtn").classList.add("armed");
     return;
   }
-  state.messages = [];
+  stopAllAudio();
+  const th = activeThread();
+  th.messages = [];
+  th.title = "New Chat";
+  th.updatedAt = Date.now();
   state.lastAudioUrl = null;
   $("replayBtn").style.display = "none";
   $("lastYou").textContent = "Abhi tak kuch nahi bola…";
@@ -866,6 +1481,11 @@ $("clearChatBtn").onclick = () => {
   $("sheetBg").classList.remove("open");
   toast("Chat cleared");
 };
+
+// Register network-first Service Worker for offline resilience
+if ("serviceWorker" in navigator) {
+  navigator.serviceWorker.register("./sw.js").catch(() => {});
+}
 
 renderChat();
 testConnection();
