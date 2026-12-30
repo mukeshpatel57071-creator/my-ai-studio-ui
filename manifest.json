@@ -1,0 +1,10 @@
+{
+  "name": "My AI — Chat & Voice",
+  "short_name": "My AI",
+  "description": "Mobile Chat & Voice Call app for your private Qwen3.5-9B-heretic-v2 Colab server.",
+  "start_url": "./index.html",
+  "display": "standalone",
+  "background_color": "#090B10",
+  "theme_color": "#090B10",
+  "orientation": "portrait"
+}
